@@ -12,3 +12,5 @@ Tema_7/photo-enhancer/.env
 Tema_7/photo-enhancer/__pycache__/
 Tema_7/photo-enhancer/venv311/
 Tema_7/*.jpg
+
+**/__pycache__/
