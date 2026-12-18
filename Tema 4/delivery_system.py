@@ -1,12 +1,10 @@
-
-
 """
 Sistema de Pedidos de Restaurante con Delivery.
 """
 
 # ===== BASE DE DATOS DEL RESTAURANTE =====
 
-# Diccionario anidado con el menú por categoría; cada platillo guarda precio, tiempo (min) y puntos
+# Catálogo de platillos por categoría para mostrar opciones, calcular precios, estimar tiempos y asignar puntos
 menu = {
     "entradas": {
         "Nachos": {"precio": 8.50, "tiempo": 10, "puntos": 50},
@@ -36,7 +34,7 @@ menu = {
     },
 }
 
-# Diccionario de clientes VIP indexado por nombre en minúsculas con puntos y pedidos acumulados
+# Registro de clientes frecuentes para recuperar su saldo de puntos y reconocer su estatus VIP
 clientes_vip = {
     "juan": {"puntos": 500, "pedidos": 12},
     "maria": {"puntos": 1200, "pedidos": 28},
@@ -45,7 +43,7 @@ clientes_vip = {
     "luis": {"puntos": 150, "pedidos": 3},
 }
 
-# Diccionario de promociones; cada combo usa un set de platillos requeridos y un porcentaje de descuento
+# Reglas promocionales para detectar combinaciones de platillos y aplicar descuentos automáticos
 combos_del_dia = {
     "Combo Italiano": {
         "items": {"Pizza Margherita", "Refresco"},
@@ -66,7 +64,7 @@ combos_del_dia = {
 
 def mostrar_bienvenidad():
     """Muestra el mensaje de bienvenida del restaurante."""
-    # Imprime el encabezado decorativo en consola
+    # Enmarca el nombre del local para dar identidad visual al inicio de la atención
     print("=" * 60)
     print("=" * 15 + "🍕 ¡Bienvenido a Python Eats! 🍕")
     print("=" * 60)
@@ -80,22 +78,22 @@ def verificar_cliente():
     Retorna:
         tuple: Tupla con (nombre_cliente, puntos_disponibles, es_vip).
     """
-    # Guarda la respuesta del usuario sobre si ya está registrado
+    # Guarda la respuesta para saber si se debe consultar o crear el perfil del cliente
     es_cliente = ""
 
-    # Repite la pregunta hasta recibir una respuesta válida
+    # Evita avanzar con una respuesta inválida o ambigua al identificar al cliente
     while es_cliente not in ["s", "n", "si", "no"]:
         es_cliente = input("¿Eres cliente registrado? (s/n): ").strip().lower()
         if es_cliente not in ["s", "n", "si", "no"]:
             print("❌ Por favor, ingresa 's' para si o 'n' para no.")
 
     if es_cliente in ["s", "si"]:
-        # Nombre ingresado para buscarlo en clientes_vip
+        # Sirve como clave para consultar puntos y pedidos previos en clientes_vip
         nombre = input("Ingresa tu nombre: ").strip()
 
-        # Busca en minúsculas para que funcione aunque escriban "Ana" o "ANA"
+        # Iguala mayúsculas y minúsculas para encontrar al cliente sin importar cómo escriba su nombre
         if nombre.lower() in clientes_vip:
-            # Puntos acumulados que tiene registrados el cliente VIP
+            # Obtiene el saldo de puntos para permitir descuentos o canjes durante la compra
             puntos = clientes_vip[nombre.lower()]["puntos"]
             print(f"\n✨ ¡Hola {nombre}! Tienes {puntos} puntos acumulados.")
             print(f"📊 Has realizado {clientes_vip[nombre.lower()]['pedidos']} pedidos con nosotros.")
@@ -107,7 +105,7 @@ def verificar_cliente():
 
     else:
         print("\n👋 ¡Bienvenido nuevo cliente!")
-        # Nombre del nuevo cliente para identificar su sesión y registro posterior
+        # Identifica al cliente en la sesión y permite registrarlo al cerrar su pedido
         nombre = input("¿Cómo te llamas? ").strip()
         print(f"    Gracias {nombre}, te registraremos después del pedido.")
         return nombre, 0, False
@@ -115,7 +113,7 @@ def verificar_cliente():
 
 def mostrar_menu_principal():
     """Muestra el menú principal de opciones."""
-    # Imprime las opciones disponibles del sistema
+    # Presenta las acciones disponibles para navegar entre consultar, comprar, canjear o salir
     print("\n" + "=" * 40)
     print("     MENÚ PRINCIPAL")
     print("=" * 40)
@@ -133,18 +131,18 @@ def mostrar_menu_completo():
     print("         MENÚ COMPLETO")
     print("=" * 50)
 
-    # Recorre cada categoría (entradas, principales, postres, bebidas)
+    # Agrupa los platillos por categoría para facilitar que el cliente encuentre lo que busca
     for categoria in menu:
         print(f"\n🍴 {categoria}")
         print("-" * 30)
 
-        # Numeración visual de los platillos dentro de cada categoría
+        # Enumera cada platillo en pantalla para facilitar la lectura del catálogo
         contador = 1
-        # Diccionario de platillos de la categoría actual
+        # Aísla los platillos de la categoría actual para listarlos bajo su sección
         productos = menu[categoria]
 
         for nombre in productos:
-            # Diccionario con precio, tiempo y puntos del platillo
+            # Extrae precio, tiempo y puntos para mostrar el valor de cada platillo al cliente
             info = productos[nombre]
             precio = info["precio"]
             tiempo = info["tiempo"]
@@ -154,7 +152,7 @@ def mostrar_menu_completo():
             contador += 1
 
     print("\n" + "=" * 50)
-    # Pausa la pantalla para que el usuario pueda leer el menú antes de volver
+    # Pausa la pantalla para que el cliente alcance a leer el menú antes de regresar
     input("\nPresiona Enter para continuar...")
 
 
@@ -164,18 +162,18 @@ def mostrar_ofertas():
     print("       🎁 OFERTAS DEL DÍA 🎁")
     print("=" * 50)
 
-    # Contador para enumerar cada combo en pantalla
+    # Numera cada combo para presentar las promociones de forma ordenada
     contador = 1
 
     for nombre_combo in combos_del_dia:
-        # Datos del combo: conjunto de platillos (items) y porcentaje de descuento
+        # Consulta qué platillos requiere cada combo y qué porcentaje descuenta
         info_combo = combos_del_dia[nombre_combo]
-        # Acumula los nombres de los productos incluidos en el combo
+        # Arma un texto legible con los productos incluidos en la promoción
         productos = ""
         for item in info_combo["items"]:
             productos += f"{item}, "
         print(f"\n{contador}. {nombre_combo}")
-        # [:-2] quita la última coma y el espacio sobrante al final de la cadena
+        # Quita la coma y el espacio sobrantes al final de la lista de productos
         print(f"   Incluye: {productos[:-2]}")
         print(f"   💥 {info_combo['descuento']}% de descuento")
         contador += 1
@@ -195,16 +193,17 @@ def calcular_precio_con_puntos(total, puntos_disponibles):
     Retorna:
         tuple: Tupla con (nuevo_total, puntos_usados).
     """
+    # Evita ofrecer canje cuando el cliente no tiene puntos acumulados
     if puntos_disponibles == 0:
         return total, 0
 
-    # Conversión de puntos a dinero: 100 puntos equivalen a $1.00
+    # Muestra el ahorro máximo posible para que el cliente decida si le conviene canjear
     descuento_maximo = puntos_disponibles / 100
 
     print(f"\n💰 Tienes {puntos_disponibles} puntos disponibles")
     print(f"   Equivalen a un descuento de hasta ${descuento_maximo:.2f}")
 
-    # Guarda la decisión del cliente sobre aplicar o no sus puntos
+    # Registra si el cliente desea aplicar sus puntos como descuento en la orden
     usar = ""
     while usar not in ["s", "n", "si", "no"]:
         usar = input("¿Deseas usar tus puntos? (s/n): ").strip().lower()
@@ -212,12 +211,12 @@ def calcular_precio_con_puntos(total, puntos_disponibles):
             print("❌ Por favor, ingresa 's' o 'n'")
 
     if usar in ["s", "si"]:
-        # Cantidad de puntos que el cliente desea canjear en este pedido
+        # Guarda cuántos puntos se canjearán una vez validado el monto
         puntos_a_usar = 0
         while True:
             entrada = input(f"¿Cuántos puntos quieres usar? (máx {puntos_disponibles}): ").strip()
 
-            # Revisa carácter por carácter que la entrada sea un número entero positivo
+            # Evita errores al convertir la entrada a entero si contiene letras o signos
             es_numero = True
             for char in entrada:
                 if char not in "0123456789":
@@ -227,8 +226,9 @@ def calcular_precio_con_puntos(total, puntos_disponibles):
             if es_numero and entrada != "":
                 puntos_a_usar = int(entrada)
                 if 0 <= puntos_a_usar <= puntos_disponibles:
-                    # Convierte los puntos elegidos a su valor en dinero
+                    # Convierte los puntos a dinero para descontarlos del total del pedido
                     descuento = puntos_a_usar / 100
+                    # Impide que el descuento supere el total y deje un cobro negativo
                     if descuento <= total:
                         return total - descuento, puntos_a_usar
                     else:
@@ -254,7 +254,7 @@ def verificar_combo(items_pedido):
     for nombre_combo in combos_del_dia:
         info_combo = combos_del_dia[nombre_combo]
 
-        # all() devuelve True solo si cada producto requerido del combo está en items_pedido
+        # Comprueba si el pedido incluye todos los productos requeridos por el combo
         if all(item in items_pedido for item in info_combo["items"]):
             return nombre_combo, info_combo["descuento"]
 
@@ -272,10 +272,10 @@ def realizar_pedido(nombre_cliente, puntos_disponibles):
     Retorna:
         tuple: Tupla con (total_final, puntos_ganados, puntos_usados).
     """
-    # Lista donde se guardan las tuplas (nombre, cantidad, precio, tiempo, puntos)
+    # Acumula los platillos elegidos antes de calcular el total y confirmar la compra
     carrito = []
 
-    # Bandera que mantiene abierto el submenú de compra hasta finalizar
+    # Mantiene abierto el submenú hasta que el cliente finalice su selección
     continuar = True
 
     while continuar:
@@ -303,6 +303,7 @@ def realizar_pedido(nombre_cliente, puntos_disponibles):
         elif opcion == "5":
             mostrar_carrito(carrito)
         elif opcion == "6":
+            # Impide enviar un pedido sin productos en el carrito
             if len(carrito) > 0:
                 continuar = False
             else:
@@ -310,7 +311,7 @@ def realizar_pedido(nombre_cliente, puntos_disponibles):
         else:
             print("\n❌ Opción inválida. Intenta de nuevo.")
 
-    # Calcula totales, descuentos, puntos y confirma la orden
+    # Calcula totales, descuentos, puntos y confirma la orden con lo acumulado en el carrito
     return procesar_pedido(carrito, nombre_cliente, puntos_disponibles)
 
 
@@ -326,7 +327,7 @@ def agregar_producto(carrito, categoria):
 
     productos = menu[categoria]
 
-    # Lista auxiliar para relacionar el número elegido por el usuario con su platillo
+    # Asocia el número que elige el usuario con el nombre y los datos del platillo
     lista_productos = []
     contador = 1
 
@@ -340,7 +341,7 @@ def agregar_producto(carrito, categoria):
 
     seleccion = input("\n¿Qué deseas agregar? (0 para volver): ").strip()
 
-    # Valida que la selección contenga solo dígitos
+    # Evita que una entrada no numérica rompa la conversión a entero
     es_numero = True
     for char in seleccion:
         if char not in "0123456789":
@@ -356,12 +357,12 @@ def agregar_producto(carrito, categoria):
     if seleccion == 0:
         return
     elif 1 <= seleccion <= len(lista_productos):
-        # Obtiene el nombre y diccionario de datos del platillo elegido (índice base 0)
+        # Recupera el platillo elegido para obtener su precio, tiempo y puntos
         nombre_producto, info_producto = lista_productos[seleccion - 1]
 
         cantidad_str = input("¿Cuántas unidades?: ").strip()
 
-        # Valida que la cantidad sea un número entero positivo
+        # Valida que la cantidad sea un número entero positivo antes de agregar
         es_numero = True
         for char in cantidad_str:
             if char not in "0123456789":
@@ -371,7 +372,7 @@ def agregar_producto(carrito, categoria):
         if es_numero and cantidad_str != "" and int(cantidad_str) > 0:
             cantidad = int(cantidad_str)
 
-            # Agrega el registro completo del producto al carrito
+            # Guarda una copia de los datos del platillo para calcular precios, tiempos y puntos después
             carrito += [
                 (
                     nombre_producto,
@@ -405,15 +406,15 @@ def mostrar_carrito(carrito):
     print("         🛒 TU CARRITO")
     print("=" * 50)
 
-    # Acumulador del importe total del carrito
+    # Suma el importe de cada producto para mostrar el total parcial del carrito
     total = 0
-    # Tiempo estimado: se toma el mayor tiempo de preparación entre los platillos
+    # Estima el tiempo de preparación usando el platillo más lento (se preparan en paralelo)
     tiempo_total = 0
 
     for item in carrito:
         nombre, cantidad, precio, tiempo, puntos = item
 
-        # Importe de esta línea según cantidad y precio unitario
+        # Calcula el subtotal de este producto para mostrar cuánto aporta al total
         subtotal = cantidad * precio
         total += subtotal
         tiempo_total = max(tiempo_total, tiempo)
@@ -441,7 +442,7 @@ def procesar_pedido(carrito, nombre_cliente, puntos_disponibles):
     Retorna:
         tuple: Tupla con (total_final, puntos_ganados, puntos_usados).
     """
-    # Variables acumuladoras para armar el resumen del pedido
+    # Acumulan los datos del pedido para calcular cobros, tiempo de entrega y puntos
     subtotal = 0
     tiempo_max = 0
     puntos_ganados = 0
@@ -459,7 +460,7 @@ def procesar_pedido(carrito, nombre_cliente, puntos_disponibles):
         puntos_ganados += puntos * cantidad
         tiempo_max = max(tiempo_max, tiempo)
 
-        # Repite el nombre según la cantidad para evaluar combos completos
+        # Desglosa cada unidad para verificar si el pedido cumple con algún combo
         for _ in range(cantidad):
             items_pedido += [nombre]
 
@@ -468,7 +469,7 @@ def procesar_pedido(carrito, nombre_cliente, puntos_disponibles):
     print("-" * 60)
     print(f"Subtotal: ${subtotal:.2f}")
 
-    # Verifica si los productos comprados activan algún combo del día
+    # Aplica el descuento del combo si los productos coinciden con alguna oferta
     combo_aplicado, descuento_combo = verificar_combo(items_pedido)
     descuento_monto = 0
 
@@ -477,10 +478,10 @@ def procesar_pedido(carrito, nombre_cliente, puntos_disponibles):
         print(f"\n🎉 ¡Combo {combo_aplicado} aplicado!")
         print(f"   Descuento del {descuento_combo}%: -${descuento_monto:.2f}")
 
-    # Monto parcial tras aplicar el descuento de combo
+    # Sirve como monto base para aplicar descuentos por puntos o promociones del día
     total = subtotal - descuento_monto
 
-    # Puntos canjeados en este pedido
+    # Registra cuántos puntos se descontaron para actualizar el saldo del cliente
     puntos_usados = 0
 
     if puntos_disponibles > 0:
@@ -488,16 +489,16 @@ def procesar_pedido(carrito, nombre_cliente, puntos_disponibles):
         if puntos_usados > 0:
             print(f"⭐ Puntos usados: {puntos_usados} (-${puntos_usados / 100:.2f})")
 
-    # Simulación de número de pedido del día para promociones especiales
+    # Simula el número consecutivo de pedido del día para activar promociones especiales
     pedidos_del_dia = 47
 
-    # Cada décimo pedido terminado en 7 recibe 10% adicional de Happy Hour
+    # Otorga 10% extra de Happy Hour a los pedidos cuyo número termina en 7
     if pedidos_del_dia % 10 == 7:
         descuento_happy = total * 0.10
         print(f"\n🍻 ¡HAPPY HOUR! 10% descuento adicional: -${descuento_happy:.2f}")
         total -= descuento_happy
 
-    # Promoción especial para el pedido número 50 del día
+    # Bonifica el pedido número 50 como promoción especial del día
     if pedidos_del_dia == 50:
         print("\n🎊 ¡FELICIDADES! ¡Eres nuestro cliente #50 del día!")
         print("   ¡Tu pedido es GRATIS! 🎁")
@@ -519,15 +520,16 @@ def procesar_pedido(carrito, nombre_cliente, puntos_disponibles):
         print("\n✅ ¡Pedido confirmado!")
         print(f"📍 Tu pedido llegará en {tiempo_max} minutos.")
 
+        # Recoge la calificación del cliente al cerrar una orden confirmada
         print("\n⭐ ¿Cómo calificarías tu experiencia? (1-5 estrellas)")
         calificacion = input("Calificación: ").strip()
 
         if calificacion in ["1", "2", "3", "4", "5"]:
-            # Multiplica el emoji de estrella por la calificación numérica ingresada
+            # Muestra visualmente las estrellas elegidas por el cliente
             estrellas = "⭐" * int(calificacion)
             print(f"\n¡Gracias por tu calificación de {estrellas}!")
 
-        # Registra como cliente VIP si aún no figuraba en la base de datos
+        # Registra al nuevo cliente como VIP para que acumule puntos en futuros pedidos
         if nombre_cliente.lower() not in clientes_vip:
             clientes_vip[nombre_cliente.lower()] = {"puntos": puntos_ganados, "pedidos": 1}
             print("\n¡Has sido registrado como cliente VIP, accede con tu nombre!")
@@ -548,6 +550,7 @@ def menu_canjear_puntos(puntos_disponibles):
     Retorna:
         int: Cantidad de puntos utilizados en el canje.
     """
+    # Bloquea el canje si el cliente no alcanza el mínimo de 100 puntos
     if puntos_disponibles < 100:
         print("\n❌ Necesitas al menos 100 puntos para canjear.")
         print(f"   Actualmente tienes: {puntos_disponibles} puntos")
@@ -561,14 +564,14 @@ def menu_canjear_puntos(puntos_disponibles):
     print("\nProductos disponibles para canje:")
     print("-" * 50)
 
-    # Guarda los productos que el cliente sí puede canjear con su saldo actual
+    # Guarda únicamente los productos que el cliente puede canjear con su saldo actual
     productos_canjeables = []
 
     for categoria in menu:
         productos = menu[categoria]
         for nombre in productos:
             info = productos[nombre]
-            # El costo del canje equivale al triple de los puntos que otorga el producto
+            # Calcula el costo en puntos del canje (3 veces los puntos base del platillo)
             puntos_necesarios = info["puntos"] * 3
             if puntos_necesarios <= puntos_disponibles:
                 productos_canjeables += [(nombre, puntos_necesarios, categoria)]
@@ -584,7 +587,7 @@ def menu_canjear_puntos(puntos_disponibles):
 
     seleccion = input("\n¿Qué deseas canjear? ").strip()
 
-    # Valida que la opción ingresada sea numérica
+    # Evita errores al convertir la opción elegida a número
     es_numero = True
     for char in seleccion:
         if char not in "0123456789":
@@ -613,13 +616,13 @@ def menu_canjear_puntos(puntos_disponibles):
 
 def main():
     """Función principal que coordina el flujo general del sistema de pedidos."""
-    # Llama a la función de bienvenida (corregido: antes faltaban los paréntesis ())
+    # Saluda al usuario al iniciar la aplicación
     mostrar_bienvenidad()
 
-    # Obtiene los datos iniciales del cliente al iniciar la sesión
+    # Obtiene el perfil y saldo inicial del cliente para toda la sesión
     nombre_cliente, puntos_disponibles, es_vip = verificar_cliente()
 
-    # Variables de control del ciclo principal y del saldo de puntos en la sesión
+    # Controlan la continuidad del menú y el saldo de puntos durante la sesión
     ejecutando = True
     puntos_totales_ganados = 0
     puntos_totales_usados = 0
@@ -632,26 +635,26 @@ def main():
             mostrar_menu_completo()
 
         elif opcion == "2":
-            # Calcula el saldo vigente antes de realizar el pedido
+            # Actualiza el saldo disponible con lo ganado y usado en operaciones previas de la sesión
             saldo_actual = puntos_disponibles - puntos_totales_usados + puntos_totales_ganados
             total, puntos_ganados, puntos_usados = realizar_pedido(nombre_cliente, saldo_actual)
             puntos_totales_ganados += puntos_ganados
             puntos_totales_usados += puntos_usados
-            # Si confirmó un pedido, queda habilitado como cliente VIP en la sesión
+            # Habilita el canje de puntos en la misma sesión si el cliente completó un pedido
             if total > 0 or puntos_ganados > 0:
                 es_vip = True
 
         elif opcion == "3":
-            # Rama agregada para que funcione la opción 3 del menú principal
+            # Permite consultar las ofertas del día sin necesidad de iniciar un pedido
             mostrar_ofertas()
 
         elif opcion == "4":
+            # Restringe el canje a clientes VIP para proteger el programa de puntos
             if es_vip:
                 puntos_actual = puntos_disponibles - puntos_totales_usados + puntos_totales_ganados
                 puntos_canjeados = menu_canjear_puntos(puntos_actual)
                 puntos_totales_usados += puntos_canjeados
             else:
-                # Corregido: antes faltaba print() en la primera línea de este aviso
                 print("\n❌ Necesitas ser cliente VIP para canjear puntos.")
                 print("   Realiza tu primer pedido para registrarte.")
                 input("\nPresiona Enter para continuar...")
@@ -661,6 +664,7 @@ def main():
             print("¡Gracias por visitarnos! 👋")
             print(f"Hasta pronto, {nombre_cliente}!")
 
+            # Muestra el resumen de puntos solo si hubo movimientos durante la sesión
             if puntos_totales_ganados > 0 or puntos_totales_usados > 0:
                 print("\nResumen de tu sesión:")
                 print(f"  Puntos ganados: {puntos_totales_ganados}")
@@ -669,7 +673,7 @@ def main():
                 print(f"  Saldo de puntos: {saldo_final}")
 
             print("=" * 50)
-            # Sale del bucle principal sin importar si hubo o no movimiento de puntos
+            # Cierra el ciclo principal para terminar la ejecución
             ejecutando = False
 
         else:
@@ -679,5 +683,5 @@ def main():
 
 
 # ===== EJECUTAR EL PROGRAMA =====
-# Punto de entrada del script cuando se ejecuta directamente
+# Inicia el sistema solo cuando este archivo se ejecuta directamente
 main()

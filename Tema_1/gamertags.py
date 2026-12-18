@@ -1,6 +1,6 @@
 def cabecera():
     """Muestra la cabecera de la aplicación en consola."""
-    # Texto raw (r""") para evitar que caracteres como '\' se interpreten como escapes
+    # Cadena raw (r""") para que caracteres como '\' se traten como texto literal y no como secuencias de escape
     titulo = r"""
   ______                              ______                   
   / ____/____ _ ____ ___   ___   _____/_  __/____ _ ____ _ _____
@@ -10,7 +10,7 @@ def cabecera():
                                                  /____/          
             🎮 ¡Crea tu identidad gamer! 🎮                                                                                                                                                                                                                                                                        
 """
-    # Imprime el banner inicial del programa
+    # Envía el banner a la salida estándar (consola)
     print(titulo)
 
 
@@ -21,9 +21,9 @@ def crear_tag_basico(nombre):
         nombre (str): Nombre del usuario.
 
     Returns:
-        str: Gamertag básico con los primeros 4 caracteres.
+        str: Gamertag básico con hasta 4 caracteres (si el nombre es más corto, devuelve todo).
     """
-    # Corta desde el inicio (índice 0) hasta antes del índice 4
+    # El slicing [:4] es seguro aunque len(nombre) sea menor que 4; no lanza IndexError
     tag = nombre[:4]
     return tag
 
@@ -37,7 +37,7 @@ def crear_tag_invertido(nombre):
     Returns:
         str: Nombre escrito de atrás hacia adelante.
     """
-    # El paso -1 recorre la cadena completa en orden inverso
+    # Sintaxis [inicio:fin:paso]; con inicio y fin vacíos y paso -1 recorre toda la cadena al revés
     tag = nombre[::-1]
     return tag
 
@@ -49,19 +49,15 @@ def crear_tag_intercalado(nombre, apellido):
         nombre (str): Nombre del usuario.
         apellido (str): Apellido del usuario.
     """
-    # Primera letra del nombre
+    # Obtiene el primer carácter de cada texto (requiere que ambos tengan al menos 1 carácter)
     inicial_nombre = nombre[0]
-
-    # Primera letra del apellido
     inicial_apellido = apellido[0]
 
-    # Resto del nombre a partir del segundo carácter
+    # Obtiene desde el índice 1 hasta el final (si tiene 1 letra, queda como cadena vacía "")
     resto_nombre = nombre[1:]
-
-    # Resto del apellido a partir del segundo carácter
     resto_apellido = apellido[1:]
 
-    # sep="" une las partes sin espacios intermedios al imprimir
+    # sep="" evita que print() inserte espacios entre los argumentos concatenados
     print("3. TAG INTERCALADO: ", inicial_nombre, inicial_apellido, resto_nombre, resto_apellido, sep="")
 
 
@@ -71,13 +67,13 @@ def crear_tag_elite(nombre):
     Args:
         nombre (str): Nombre del usuario.
     """
-    # Primeras 2 letras del nombre
+    # Primeros dos caracteres (índices 0 y 1)
     inicio = nombre[:2]
 
-    # Últimas 2 letras del nombre (índices negativos cuentan desde el final)
+    # Últimos dos caracteres; los índices negativos cuentan desde el final de la cadena
     final = nombre[-2:]
 
-    # Imprime ambas partes pegadas sin espacios extras
+    # Une inicio y final sin espacios entre ellos
     print("4. TAG ELITE: ", inicio, final, sep="")
 
 
@@ -88,7 +84,7 @@ def crear_tag_numero(nombre, numero_favorito):
         nombre (str): Nombre del usuario.
         numero_favorito (str | int): Número favorito del usuario.
     """
-    # Toma hasta 5 letras del nombre y concatena el número favorito
+    # Toma hasta 5 caracteres del nombre y pega el valor de numero_favorito al final
     print("5. TAG CON NUMERO : ", nombre[:5], numero_favorito, sep="")
 
 
@@ -98,13 +94,13 @@ def mostrar_estadisticas(nombre):
     Args:
         nombre (str): Nombre del usuario.
     """
-    # Calcula cuántos caracteres tiene el nombre
+    # len() cuenta el número total de caracteres (incluyendo espacios o tildes)
     longitud_nombre = len(nombre)
 
     print("\n📊 ESTADÍSTICAS DE TU NOMBRE:")
     print(f"Nombre completo: {nombre}")
     print(f"Longitud del Nombre: {longitud_nombre}")
-    # nombre[0] obtiene el primer carácter y nombre[-1] obtiene el último
+    # f-string permite interpolar expresiones directamente dentro del texto
     print(f"Primera letra: {nombre[0]}")
     print(f"Ultima letra: {nombre[-1]}")
 
@@ -121,14 +117,14 @@ def generar_todas_opciones(nombre, apellido, numero):
     print("🎯 TUS OPCIONES DE GAMERTAG:")
     print("====================================")
 
-    # Guarda el resultado de crear_tag_basico en una variable antes de imprimirlo
+    # Captura el valor retornado para reutilizarlo o inspeccionarlo antes de imprimir
     tag_basico = crear_tag_basico(nombre)
     print("\n1. TAG BÁSICO:", tag_basico)
 
-    # Llama directo a crear_tag_invertido dentro del print
+    # Evalúa crear_tag_invertido(nombre) y pasa su retorno directo a print()
     print("2. TAG INVERTIDO:", crear_tag_invertido(nombre))
 
-    # Estas tres funciones ya imprimen su propio resultado en consola
+    # Invoca funciones que realizan su propio print() en lugar de devolver un string
     crear_tag_intercalado(nombre, apellido)
     crear_tag_elite(nombre)
     crear_tag_numero(nombre, numero)
@@ -139,18 +135,23 @@ def generar_todas_opciones(nombre, apellido, numero):
 # ====================
 # Aplicacion principal
 # ====================
-# Mostrar cabecera de bienvenida
+# 1. Muestra el encabezado inicial
 cabecera()
 
-# Solicitar datos básicos al usuario por consola (input siempre devuelve str)
-nombre = input("\n 👤Introduce tu nombre: ")
-apellido = input("\n 📝Introduce tu apellido: ")
-numero = input("\n 🔢Introduce tu numero favorito: ")
+# 2. Lee entradas del usuario (.strip() elimina espacios en blanco al inicio y al final)
+nombre = input("\n 👤Introduce tu nombre: ").strip()
+apellido = input("\n 📝Introduce tu apellido: ").strip()
+numero = input("\n 🔢Introduce tu numero favorito: ").strip()
 
-# Mostrar estadísticas del nombre ingresado
-mostrar_estadisticas(nombre)
+# Valida que nombre y apellido no queden vacíos antes de indexar nombre[0] o apellido[0]
+if not nombre or not apellido:
+    print("\n ⚠️ Debes ingresar al menos un carácter para el nombre y el apellido.")
+else:
+    # 3. Muestra métricas básicas del nombre
+    mostrar_estadisticas(nombre)
 
-# Generar y mostrar todas las opciones de gamertag
-generar_todas_opciones(nombre, apellido, numero)
+    # 4. Genera y muestra todas las variantes de gamertag
+    generar_todas_opciones(nombre, apellido, numero)
 
-print("\n ✨ ¡Elige tu favorito y conquista el mundo gamer! ✨ ")
+    # 5. Mensaje de cierre
+    print("\n ✨ ¡Elige tu favorito y conquista el mundo gamer! ✨ ")

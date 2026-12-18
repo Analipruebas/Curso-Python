@@ -32,10 +32,10 @@ def crear_propiedad(direccion, precio, metros, habitaciones, comunidad_autonoma,
     Retorna:
         dict: Diccionario con los datos de la propiedad y su precio por metro cuadrado.
     """
-    # Calcula el costo por cada metro cuadrado a partir del precio total y la superficie
+    # Calcula el valor unitario por metro cuadrado dividiendo el precio total entre la superficie
     precio_por_m2 = precio / metros
 
-    # Diccionario principal que agrupa todos los atributos de la propiedad
+    # Agrupa los atributos de entrada y el precio unitario calculado en un solo diccionario
     propiedad = {
         "direccion": direccion,
         "precio_compra": precio,
@@ -61,29 +61,29 @@ def crear_financiamiento(entrada_porcentaje, tasa_anual, plazo_años, precio_tot
     Retorna:
         dict: Diccionario con montos, cuota mensual y total a pagar del préstamo.
     """
-    # Monto que se paga de entrada según el porcentaje indicado
+    # Calcula el desembolso inicial de entrada aplicando el porcentaje al precio total
     entrada_monto = precio_total * (entrada_porcentaje / 100)
 
-    # Capital restante que se solicitará mediante financiamiento
+    # Capital principal que queda pendiente de financiar mediante préstamo
     monto_financiado = precio_total - entrada_monto
 
-    # Convierte la tasa anual (en porcentaje) a tasa mensual decimal
+    # Convierte la tasa anual porcentual a tasa periódica mensual en forma decimal
     tasa_mensual = (tasa_anual / 100) / 12
 
-    # Cantidad total de cuotas mensuales durante todo el plazo
+    # Total de cuotas mensuales del préstamo (años * 12 meses)
     num_pagos = plazo_años * 12
 
-    # Fórmula francesa de amortización para calcular la cuota fija mensual
+    # Fórmula francesa de cuota fija: corregido de '-' a '*' para multiplicar el capital por el factor
     cuota_mensual = (
         monto_financiado
         * (tasa_mensual * ((1 + tasa_mensual) ** num_pagos))
         / (((1 + tasa_mensual) ** num_pagos) - 1)
     )
 
-    # Suma de todas las cuotas mensuales a lo largo del plazo
+    # Costo total acumulado de todas las cuotas a lo largo del plazo
     total_a_pagar = cuota_mensual * num_pagos
 
-    # Diccionario con el resumen completo del financiamiento
+    # Diccionario con el desglose financiero del préstamo
     financiamiento = {
         "entrada_porcentaje": entrada_porcentaje,
         "entrada_monto": entrada_monto,
@@ -108,13 +108,13 @@ def calcular_ibi(precio_compra, tipo_inmueble):
     Retorna:
         float: IBI anual estimado.
     """
-    # Selecciona la tasa según el tipo usando booleanos (True=1, False=0)
+    # Selecciona el coeficiente según el tipo de inmueble evaluando comparaciones booleanas (1 o 0)
     tasa_ibi = 0.00428 * (tipo_inmueble == "Urbano") + 0.00567 * (tipo_inmueble == "Rústico")
 
-    # Estima el valor catastral como el 70% del precio de compra (corregido: antes usaba * 70)
+    # Estima el valor catastral como el 70% del precio de compra
     valor_catastral = precio_compra * 0.70
 
-    # Multiplica el valor catastral por la tasa correspondiente para obtener el IBI anual
+    # Aplica la tasa estimada sobre el valor catastral para obtener el importe anual
     ibi_anual = valor_catastral * tasa_ibi
 
     return ibi_anual
@@ -130,10 +130,10 @@ def calcular_total_lista(lista_gastos):
     Retorna:
         float: Total sumado de los gastos.
     """
-    # Acumulador que irá sumando cada gasto
+    # Inicializa el acumulador en cero
     total = 0
 
-    # En cada tupla (concepto, monto), el índice [1] corresponde al monto numérico
+    # Suma el segundo elemento ([1], el monto numérico) de cada una de las tres primeras tuplas
     total += lista_gastos[0][1]  # Primer gasto mensual
     total += lista_gastos[1][1]  # Segundo gasto mensual
     total += lista_gastos[2][1]  # Tercer gasto mensual
@@ -152,13 +152,13 @@ def crear_ingresos_alquiler(renta_mensual, meses_ocupados):
     Retorna:
         dict: Diccionario con renta mensual, meses ocupados, ingreso anual y tasa de ocupación.
     """
-    # Ingreso total proyectado en el año según los meses ocupados
+    # Calcula el ingreso bruto anual multiplicando la renta mensual por los meses ocupados
     ingreso_anual = renta_mensual * meses_ocupados
 
-    # Porcentaje del año en que la propiedad genera ingresos por alquiler
+    # Expresa los meses ocupados como porcentaje de un año de 12 meses
     tasa_ocupacion = (meses_ocupados / 12) * 100
 
-    # Diccionario con los datos de ingresos del alquiler
+    # Diccionario con la proyección de ingresos y ocupación
     ingresos = {
         "renta_mensual": renta_mensual,
         "meses_ocupados": meses_ocupados,
@@ -180,16 +180,16 @@ def calcular_gastos_compra_iniciales(precio, comunidad_autonoma):
     Retorna:
         tuple: Tupla con (impuesto_itp, notaria_registro, total).
     """
-    # Busca la tasa porcentual de ITP correspondiente a la comunidad elegida
+    # Obtiene el porcentaje de impuesto correspondiente a la clave indicada en tasas_itp
     tasa = tasas_itp[comunidad_autonoma]
 
-    # Calcula el impuesto de transmisiones aplicando el porcentaje sobre el precio
+    # Calcula el importe del impuesto aplicando la tasa porcentual sobre el precio de compra
     impuesto = precio * (tasa / 100)
 
-    # Estima gastos de notaría y registro como el 1.5% del precio de compra
+    # Estima los gastos de notaría y registro como el 1.5% del precio de compra
     notaria = precio * 0.015
 
-    # Suma ambos conceptos para obtener el total de gastos iniciales de compra
+    # Suma impuesto y gastos notariales/registrales para obtener el total inicial de compra
     total = impuesto + notaria
 
     return (impuesto, notaria, total)
@@ -215,22 +215,22 @@ def calcular_metricas_rentabilidad(
     Retorna:
         tuple: Tupla con (rentabilidad_bruta, rentabilidad_neta, cap_rate, roi_años).
     """
-    # Rentabilidad bruta: ingresos anuales frente al precio de compra
+    # Rentabilidad bruta anual como porcentaje del precio de compra
     rentabilidad_bruta = (ingresos_anuales / precio_propiedad) * 100
 
-    # Beneficio neto anual tras restar todos los gastos (operativos + hipoteca)
+    # Beneficio neto anual restando todos los gastos (operativos y financiación)
     beneficio_neto = ingresos_anuales - gastos_anuales_totales
 
-    # Rentabilidad neta sobre el capital inicial invertido
+    # Rentabilidad neta sobre el capital inicial desembolsado
     rentabilidad_neta = (beneficio_neto / inversion_inicial) * 100
 
-    # NOI (Net Operating Income): ingresos anuales menos gastos operativos sin hipoteca
+    # NOI (Net Operating Income): ingresos anuales menos gastos operativos sin incluir la hipoteca
     noi = ingresos_anuales - gastos_anuales_operativos
 
     # Cap Rate: rendimiento operativo anual respecto al precio de compra
     cap_rate = (noi / precio_propiedad) * 100
 
-    # Años estimados para recuperar la inversión inicial con el beneficio neto anual
+    # Años teóricos para recuperar la inversión inicial; evita división entre cero con inf
     roi = inversion_inicial / beneficio_neto if beneficio_neto != 0 else float("inf")
 
     return (rentabilidad_bruta, rentabilidad_neta, cap_rate, roi)
@@ -248,13 +248,13 @@ def calcular_flujo_caja(ingresos_dict, gastos_mensuales_lista, cuota_hipoteca):
     Retorna:
         tuple: Tupla con (flujo_mensual, flujo_anual).
     """
-    # Obtiene la renta mensual esperada desde el diccionario de ingresos
+    # Lee la renta mensual proyectada desde el diccionario de ingresos
     renta = ingresos_dict["renta_mensual"]
 
-    # Suma los gastos fijos mensuales de la propiedad
+    # Calcula la suma de los gastos fijos mensuales
     gastos_mes = calcular_total_lista(gastos_mensuales_lista)
 
-    # Flujo mensual: lo que entra por renta menos hipoteca y gastos mensuales
+    # Flujo de caja mensual: renta esperada menos cuota hipotecaria y gastos mensuales
     flujo_mensual = renta - cuota_hipoteca - gastos_mes
 
     # Proyecta el flujo mensual a 12 meses
@@ -275,13 +275,13 @@ def evaluar_inversion(rentabilidad_neta, cap_rate, flujo_mensual):
     Retorna:
         tuple: Tupla con (puntuacion, recomendacion, semaforo).
     """
-    # Puntaje acumulado según criterios de rentabilidad y flujo de caja
+    # Acumula puntos si se cumplen los umbrales de rentabilidad neta, CAP Rate y flujo positivo
     puntuacion = 0
     puntuacion += 40 * (rentabilidad_neta >= 6)
     puntuacion += 30 * (cap_rate >= 5)
     puntuacion += 30 * (flujo_mensual > 0)
 
-    # Asigna el texto de recomendación según el rango de puntuación obtenido
+    # Selecciona la etiqueta de recomendación según el puntaje total (de 0 a 100)
     recomendacion = (
         "Excelente Inversión" * (puntuacion >= 80)
         + "Buena Inversion" * (60 <= puntuacion < 80)
@@ -289,7 +289,7 @@ def evaluar_inversion(rentabilidad_neta, cap_rate, flujo_mensual):
         + "Inversion Arriesgada" * (puntuacion < 40)
     )
 
-    # Define el ícono de semáforo según el nivel de puntuación
+    # Selecciona el ícono de semáforo correspondiente al rango de puntuación
     semaforo = (
         "🟢" * (puntuacion >= 70)
         + "🟡" * (40 <= puntuacion < 70)
@@ -310,14 +310,14 @@ def solicitar_datos_propiedad():
     print("🏠 DATOS DE LA PROPIEDAD")
     print("=" * 60)
 
-    # Variables con los datos básicos ingresados por el usuario
+    # Captura los atributos básicos del inmueble desde la consola
     direccion = input("\n📍 Dirección: ")
     precio = float(input("💰 Precio de compra ($): "))
     metros = float(input("📏 Metros cuadrados: "))
     habitaciones = int(input("🛏️  Número de habitaciones: "))
     tipo_inmueble = input("🏘️  Tipo de inmueble (Urbano/Rústico): ")
 
-    # Muestra las comunidades disponibles tomadas de las claves de tasas_itp
+    # Convierte las claves de tasas_itp a lista para mostrar ejemplos de regiones disponibles
     print("\n🗺️  COMUNIDADES AUTÓNOMAS:")
     comunidades_list = list(tasas_itp)
 
@@ -328,42 +328,39 @@ def solicitar_datos_propiedad():
 
     comunidad = input("\n🏛️  Comunidad Autónoma: ")
 
-    # Construye el diccionario de la propiedad con los datos capturados
+    # Crea el diccionario de la propiedad con los datos ingresados
     propiedad = crear_propiedad(direccion, precio, metros, habitaciones, comunidad, tipo_inmueble)
 
     print("\n" + "=" * 60)
     print("💳 FINANCIAMIENTO")
     print("=" * 60)
 
-    # Variables con las condiciones del préstamo hipotecario
+    # Captura los parámetros del préstamo hipotecario y calcula el plan de pagos
     entrada_pct = float(input("\n💵 Porcentaje de entrada (%): "))
     tasa = float(input("📈 Tasa de interés anual (%): "))
     plazo = int(input("📅 Plazo en años: "))
 
-    # Calcula cuotas y montos del financiamiento
     financiamiento = crear_financiamiento(entrada_pct, tasa, plazo, precio)
 
     print("\n" + "=" * 60)
     print("🏦 INGRESOS ESPERADOS")
     print("=" * 60)
 
-    # Variables para proyectar la renta y ocupación anual
+    # Captura la renta mensual esperada y la ocupación anual estimada
     renta = float(input("\n💸 Renta mensual estimada ($): "))
     meses_ocup = int(input("📆 Meses ocupados al año (10-12): "))
 
-    # Crea el diccionario de ingresos por alquiler
     ingresos = crear_ingresos_alquiler(renta, meses_ocup)
 
     print("\n" + "=" * 60)
     print("💸 GASTOS MENSUALES")
     print("=" * 60)
 
-    # Gastos recurrentes de cada mes
+    # Solicita los gastos recurrentes mensuales y los guarda como lista de tuplas (concepto, monto)
     comunidad_gasto = float(input("\n🏢 Gastos de comunidad ($): "))
     seguro = float(input("🛡️  Seguro (mensual) ($): "))
     mantenimiento = float(input("🔧 Mantenimiento (mensual) ($): "))
 
-    # Lista de tuplas (concepto, monto) para facilitar sumas y reportes
     gastos_mes = [
         ("Gastos de comunidad", comunidad_gasto),
         ("Seguro", seguro),
@@ -374,27 +371,26 @@ def solicitar_datos_propiedad():
     print("💸 GASTOS ANUALES EXTRAS")
     print("=" * 60)
 
-    # Calcula el IBI anual según el precio y el tipo de inmueble
+    # Calcula el IBI anual de forma automática a partir del precio y el tipo de inmueble
     ibi = calcular_ibi(precio, tipo_inmueble)
     print(f"\n🏛️  IBI calculado automáticamente: {ibi:,.2f}$")
 
-    # Gasto anual adicional previsto para reparaciones o imprevistos mayores
+    # Solicita un presupuesto anual para reparaciones o gastos extraordinarios
     mant_extra = float(input("🔨 Mantenimiento extraordinario (anual) ($): "))
 
-    # Lista de gastos anuales extra en formato de tuplas
     gastos_anuales = [
         ("IBI (Impuesto Municipal)", ibi),
         ("Mantenimiento extraordinario", mant_extra),
     ]
 
-    # Diccionario central que reúne todas las secciones del análisis
+    # Diccionario principal que centraliza toda la información y estructuras del análisis
     analisis_completo = {
         "propiedad": propiedad,
         "financiamiento": financiamiento,
         "ingresos": ingresos,
         "gastos_mensuales": gastos_mes,
         "gastos_anuales": gastos_anuales,
-        # Conjunto (set) sin duplicados con las categorías principales de gasto
+        # Conjunto (set) con categorías únicas de gasto
         "categorias_gasto": {"Hipoteca", "Mantenimiento", "Impuestos", "Seguros", "Comunidad"},
         "comunidades_disponibles": tasas_itp,
     }
@@ -409,7 +405,7 @@ def mostrar_reporte_completo(datos):
     Parámetros:
         datos (dict): Diccionario con toda la información del análisis.
     """
-    # Extrae cada bloque desde el diccionario principal para trabajar más cómodamente
+    # Desempaqueta las secciones principales del diccionario de análisis
     propiedad = datos["propiedad"]
     financ = datos["financiamiento"]
     ingresos = datos["ingresos"]
@@ -440,7 +436,7 @@ def mostrar_reporte_completo(datos):
     print(f"   Total a pagar: {financ['total_a_pagar']:,.0f}$")
 
     # GASTOS DE COMPRA
-    # Desempaqueta la tupla devuelta por calcular_gastos_compra_iniciales
+    # Obtiene el desglose de impuestos, notaría y total inicial para la región seleccionada
     imp, not_reg, total_compra = calcular_gastos_compra_iniciales(
         propiedad["precio_compra"],
         propiedad["comunidad_autonoma"],
@@ -452,7 +448,7 @@ def mostrar_reporte_completo(datos):
     print(f"   Notaría y registro: {not_reg:,.0f}$")
     print(f"   Total gastos compra: {total_compra:,.0f}$")
 
-    # Inversión inicial total: dinero de entrada más impuestos y gastos de compra
+    # Capital total necesario al inicio: entrada del préstamo más gastos de compra
     inversion_inicial = financ["entrada_monto"] + total_compra
     print(f"\n💵 INVERSIÓN INICIAL TOTAL: {inversion_inicial:,.0f}$")
 
@@ -476,20 +472,20 @@ def mostrar_reporte_completo(datos):
     print(f"   {gastos_anuales[0][0]}: {gastos_anuales[0][1]:,.0f}$")
     print(f"   {gastos_anuales[1][0]}: {gastos_anuales[1][1]:,.0f}$")
 
-    # Suma los gastos anuales extraordinarios (IBI + mantenimiento extra)
+    # Suma los gastos anuales extraordinarios (IBI + mantenimiento extraordinario)
     gastos_anuales_extra = gastos_anuales[0][1] + gastos_anuales[1][1]
 
-    # Gastos anuales totales incluyendo los 12 meses de hipoteca
+    # Gastos anuales totales: gastos mensuales anualizados + extras anuales + 12 cuotas de hipoteca
     total_gastos_anuales = (total_gastos_mes * 12) + gastos_anuales_extra + (financ["cuota_mensual"] * 12)
 
-    # Gastos operativos anuales excluyendo la hipoteca (útil para calcular NOI y CAP Rate)
+    # Gastos operativos anuales: excluye la hipoteca para calcular el NOI y el CAP Rate
     total_gastos_anuales_operativos = (total_gastos_mes * 12) + gastos_anuales_extra
 
     print(f"   Total gastos anuales (con hipoteca): {total_gastos_anuales:,.0f}$")
 
     # CATEGORÍAS
     print("\n🏷️  CATEGORÍAS DE GASTOS")
-    # Ordena alfabéticamente los elementos del set para mostrarlos de forma consistente
+    # sorted() convierte el set en una lista ordenada alfabéticamente para imprimirla sin orden arbitrario
     categorias_lista = sorted(datos["categorias_gasto"])
     print(f"   {', '.join(categorias_lista)}")
 
@@ -547,10 +543,10 @@ print("\n💡 Bienvenido al analizador de inversión inmobiliaria")
 print("    Este sistema te ayudará a evaluar si comprar una vivienda")
 print("    para alquilarla es una buena inversión.\n")
 
-# Solicita todos los datos y arma el diccionario completo del análisis
+# Ejecuta la captura de datos y construye el diccionario completo del análisis
 datos_completos = solicitar_datos_propiedad()
 
-# Imprime en consola el reporte detallado con métricas y evaluación final
+# Genera y muestra en consola el reporte detallado con métricas y evaluación final
 mostrar_reporte_completo(datos_completos)
 
 # Notas finales de orientación
