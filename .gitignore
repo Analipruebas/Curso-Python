@@ -1,0 +1,14 @@
+
+gfpgan/
+
+Tema_7/Include/
+Tema_7/Lib/
+Tema_7/Scripts/
+Tema_7/pyvenv.cfg
+Tema_7/.env
+*.pth
+
+Tema_7/photo-enhancer/.env
+Tema_7/photo-enhancer/__pycache__/
+Tema_7/photo-enhancer/venv311/
+Tema_7/*.jpg
